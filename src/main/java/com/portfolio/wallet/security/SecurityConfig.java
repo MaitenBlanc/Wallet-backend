@@ -20,9 +20,10 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable()) // se desactiva por usar JWT
-                .cors(cors -> cors.configure(http))
+                .cors(cors -> cors.disable())
+                // .cors(cors -> cors.configure(http))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll() // público: Login, Registro y Google
+                        .requestMatchers("/api/auth/**", "/error").permitAll() // público: Login, Registro y Google
                         .anyRequest().authenticated() // transacciones, categorías requiere token
                 )
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // no se guarda
