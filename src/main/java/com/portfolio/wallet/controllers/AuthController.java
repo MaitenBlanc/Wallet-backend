@@ -10,6 +10,9 @@ import com.portfolio.wallet.dto.LoginRequest;
 import com.portfolio.wallet.dto.RegisterRequest;
 import com.portfolio.wallet.services.AuthService;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -23,8 +26,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@RequestBody LoginRequest request, HttpServletResponse httpResponse) {
         AuthResponse response = authService.login(request);
+
+        // Configurar Cookie
+        Cookie jwtCookie = new Cookie("jwt_token", response.token());
+        jwtCookie.setHttpOnly(true);
+        jwtCookie.setSecure(false);
+        jwtCookie.setPath("/");
+        jwtCookie.setMaxAge((60 * 60)); // Tiempo de vida: 1 hora.
+        
+        httpResponse.addCookie(jwtCookie);
+
         return ResponseEntity.ok(response);
     }
 
